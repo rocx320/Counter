@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Local Counter & History</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Simple transition for tab content visibility */
+        .tab-content {
+            transition: opacity 0.3s ease-in-out;
+        }
+        .tab-content.hidden {
+            opacity: 0;
+            max-height: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex items-center justify-center min-h-screen">
+
+    <div class="w-full max-w-2xl mx-auto bg-white rounded-xl shadow-lg p-6 md:p-8">
+        <h1 class="text-3xl font-bold text-center text-slate-900 mb-2">Activity Tracker</h1>
+        <p class="text-center text-slate-500 mb-6">Track your daily tasks and view your history.</p>
+
+        <!-- Tab Navigation -->
+        <div class="border-b border-slate-200 mb-6">
+            <nav class="flex -mb-px space-x-6" aria-label="Tabs">
+                <button id="tab-counter" class="tab-btn shrink-0 border-b-2 py-4 px-1 text-base font-semibold text-sky-600 border-sky-500" aria-current="page">
+                    Counter
+                </button>
+                <button id="tab-history" class="tab-btn shrink-0 border-b-2 border-transparent py-4 px-1 text-base font-semibold text-slate-500 hover:text-slate-700 hover:border-slate-300">
+                    History
+                </button>
+            </nav>
+        </div>
+
+        <!-- Counter Tab Content -->
+        <div id="content-counter" class="tab-content">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                <!-- Calendar Counter -->
+                <div class="text-center p-4 bg-slate-100 rounded-lg">
+                    <p class="text-sm font-medium text-slate-500 mb-1">CALENDAR</p>
+                    <p id="count-calendar" class="text-4xl font-bold text-slate-900">0</p>
+                    <button data-counter="calendar" class="counter-btn mt-3 w-full bg-sky-500 text-white font-semibold py-2 px-4 rounded-md hover:bg-sky-600 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-sky-500">Add</button>
+                </div>
+                <!-- Prep Counter -->
+                <div class="text-center p-4 bg-slate-100 rounded-lg">
+                    <p class="text-sm font-medium text-slate-500 mb-1">PREP</p>
+                    <p id="count-prep" class="text-4xl font-bold text-slate-900">0</p>
+                    <button data-counter="prep" class="counter-btn mt-3 w-full bg-sky-500 text-white font-semibold py-2 px-4 rounded-md hover:bg-sky-600 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-sky-500">Add</button>
+                </div>
+                <!-- Recap Counter -->
+                <div class="text-center p-4 bg-slate-100 rounded-lg">
+                    <p class="text-sm font-medium text-slate-500 mb-1">RECAP</p>
+                    <p id="count-recap" class="text-4xl font-bold text-slate-900">0</p>
+                    <button data-counter="recap" class="counter-btn mt-3 w-full bg-sky-500 text-white font-semibold py-2 px-4 rounded-md hover:bg-sky-600 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-sky-500">Add</button>
+                </div>
+                <!-- Untriage Counter -->
+                <div class="text-center p-4 bg-slate-100 rounded-lg">
+                    <p class="text-sm font-medium text-slate-500 mb-1">UNTRIAGE</p>
+                    <p id="count-untriage" class="text-4xl font-bold text-slate-900">0</p>
+                    <button data-counter="untriage" class="counter-btn mt-3 w-full bg-sky-500 text-white font-semibold py-2 px-4 rounded-md hover:bg-sky-600 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-sky-500">Add</button>
+                </div>
+            </div>
+            <div class="flex items-center justify-center space-x-4">
+                <button id="reset-btn" class="bg-slate-200 text-slate-700 font-semibold py-2 px-6 rounded-md hover:bg-slate-300 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-400">Reset</button>
+                <button id="save-btn" class="bg-green-500 text-white font-semibold py-2 px-8 rounded-md hover:bg-green-600 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">Save</button>
+            </div>
+             <!-- Success Message -->
+            <div id="save-success" class="mt-4 text-center text-green-600 font-medium opacity-0 transition-opacity duration-300">
+                Saved successfully!
+            </div>
+        </div>
+
+        <!-- History Tab Content -->
+        <div id="content-history" class="tab-content hidden">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-semibold text-slate-800">Saved Entries</h2>
+                <button id="clear-history-btn" class="bg-red-500 text-white font-semibold py-2 px-4 rounded-md hover:bg-red-600 transition-colors text-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">
+                    Clear All History
+                </button>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200">
+                    <thead class="bg-slate-50">
+                        <tr>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Date</th>
+                            <th scope="col" class="px-6 py-3 text-center text-xs font-bold text-slate-500 uppercase tracking-wider">Calendar</th>
+                            <th scope="col" class="px-6 py-3 text-center text-xs font-bold text-slate-500 uppercase tracking-wider">Prep</th>
+                            <th scope="col" class="px-6 py-3 text-center text-xs font-bold text-slate-500 uppercase tracking-wider">Recap</th>
+                            <th scope="col" class="px-6 py-3 text-center text-xs font-bold text-slate-500 uppercase tracking-wider">Untriage</th>
+                            <th scope="col" class="px-6 py-3 text-center text-xs font-bold text-slate-500 uppercase tracking-wider">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-table-body" class="bg-white divide-y divide-slate-200">
+                        <!-- History rows will be inserted here -->
+                         <tr id="no-history-msg">
+                            <td colspan="6" class="px-6 py-10 text-center text-slate-500">No history saved yet.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // State
+            let counts = {
+                calendar: 0,
+                prep: 0,
+                recap: 0,
+                untriage: 0
+            };
+            let history = [];
+
+            // DOM Elements
+            const counterDisplays = {
+                calendar: document.getElementById('count-calendar'),
+                prep: document.getElementById('count-prep'),
+                recap: document.getElementById('count-recap'),
+                untriage: document.getElementById('count-untriage')
+            };
+
+            const counterBtns = document.querySelectorAll('.counter-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const saveBtn = document.getElementById('save-btn');
+            const historyTableBody = document.getElementById('history-table-body');
+            const noHistoryMsg = document.getElementById('no-history-msg');
+            const saveSuccessMsg = document.getElementById('save-success');
+            const clearHistoryBtn = document.getElementById('clear-history-btn');
+            
+            // Tabs
+            const tabs = {
+                counter: document.getElementById('tab-counter'),
+                history: document.getElementById('tab-history')
+            };
+            const contents = {
+                counter: document.getElementById('content-counter'),
+                history: document.getElementById('content-history')
+            };
+
+            // --- FUNCTIONS ---
+
+            const updateDisplays = () => {
+                for (const key in counts) {
+                    counterDisplays[key].textContent = counts[key];
+                }
+            };
+
+            const resetCounts = () => {
+                for (const key in counts) {
+                    counts[key] = 0;
+                }
+                updateDisplays();
+            };
+
+            const renderHistory = () => {
+                historyTableBody.innerHTML = ''; // Clear existing rows
+                if (history.length === 0) {
+                     historyTableBody.appendChild(noHistoryMsg);
+                } else {
+                    history.forEach(entry => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-900">${entry.date}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500 text-center">${entry.counts.calendar}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500 text-center">${entry.counts.prep}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500 text-center">${entry.counts.recap}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500 text-center">${entry.counts.untriage}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-sky-600 text-center">${entry.total}</td>
+                        `;
+                        historyTableBody.appendChild(row);
+                    });
+                }
+            };
+            
+            const saveToLocal = () => {
+                localStorage.setItem('counterHistory', JSON.stringify(history));
+            };
+
+            const loadFromLocal = () => {
+                const storedHistory = localStorage.getItem('counterHistory');
+                if (storedHistory) {
+                    history = JSON.parse(storedHistory);
+                }
+                renderHistory();
+            };
+            
+            const switchTab = (tabName) => {
+                // Deactivate all tabs
+                Object.values(tabs).forEach(tab => {
+                    tab.classList.remove('text-sky-600', 'border-sky-500');
+                    tab.classList.add('text-slate-500', 'border-transparent', 'hover:text-slate-700', 'hover:border-slate-300');
+                });
+                 // Hide all content
+                Object.values(contents).forEach(content => {
+                    content.classList.add('hidden');
+                });
+
+                // Activate the selected tab
+                tabs[tabName].classList.add('text-sky-600', 'border-sky-500');
+                tabs[tabName].classList.remove('text-slate-500', 'border-transparent', 'hover:text-slate-700', 'hover:border-slate-300');
+                contents[tabName].classList.remove('hidden');
+            };
+
+            // --- EVENT LISTENERS ---
+
+            counterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const counterType = btn.dataset.counter;
+                    counts[counterType]++;
+                    updateDisplays();
+                });
+            });
+
+            resetBtn.addEventListener('click', resetCounts);
+
+            saveBtn.addEventListener('click', () => {
+                const total = Object.values(counts).reduce((sum, current) => sum + current, 0);
+                
+                if(total === 0) {
+                    saveSuccessMsg.textContent = "Cannot save with zero counts.";
+                    saveSuccessMsg.classList.remove('text-green-600');
+                    saveSuccessMsg.classList.add('text-red-600', 'opacity-100');
+                     setTimeout(() => {
+                        saveSuccessMsg.classList.remove('opacity-100');
+                    }, 2000);
+                    return;
+                }
+
+                const today = new Date().toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric'
+                });
+
+                history.unshift({
+                    date: today,
+                    counts: { ...counts },
+                    total: total
+                });
+
+                saveToLocal();
+                renderHistory();
+                resetCounts();
+
+                saveSuccessMsg.textContent = "Saved successfully!";
+                saveSuccessMsg.classList.add('text-green-600', 'opacity-100');
+                saveSuccessMsg.classList.remove('text-red-600');
+                setTimeout(() => {
+                    saveSuccessMsg.classList.remove('opacity-100');
+                }, 2000);
+            });
+
+            clearHistoryBtn.addEventListener('click', () => {
+                if (clearHistoryBtn.dataset.confirmed !== 'true') {
+                    clearHistoryBtn.textContent = 'Are you sure? Click again.';
+                    clearHistoryBtn.classList.replace('bg-red-500', 'bg-yellow-500');
+                    clearHistoryBtn.classList.replace('hover:bg-red-600', 'hover:bg-yellow-600');
+                    clearHistoryBtn.dataset.confirmed = 'true';
+
+                    setTimeout(() => {
+                        if (clearHistoryBtn.dataset.confirmed === 'true') {
+                           clearHistoryBtn.textContent = 'Clear All History';
+                           clearHistoryBtn.classList.replace('bg-yellow-500', 'bg-red-500');
+                           clearHistoryBtn.classList.replace('hover:bg-yellow-600', 'hover:bg-red-600');
+                           delete clearHistoryBtn.dataset.confirmed;
+                        }
+                    }, 3000);
+                    return; 
+                }
+
+                history = []; 
+                localStorage.removeItem('counterHistory'); 
+                renderHistory();
+
+                clearHistoryBtn.textContent = 'Clear All History';
+                clearHistoryBtn.classList.replace('bg-yellow-500', 'bg-red-500');
+                clearHistoryBtn.classList.replace('hover:bg-yellow-600', 'hover:bg-red-600');
+                delete clearHistoryBtn.dataset.confirmed;
+            });
+
+
+            tabs.counter.addEventListener('click', () => switchTab('counter'));
+            tabs.history.addEventListener('click', () => {
+                // Reset the clear button state if user switches away and back
+                if (clearHistoryBtn.dataset.confirmed === 'true') {
+                    clearHistoryBtn.textContent = 'Clear All History';
+                    clearHistoryBtn.classList.replace('bg-yellow-500', 'bg-red-500');
+                    clearHistoryBtn.classList.replace('hover:bg-yellow-600', 'hover:bg-red-600');
+                    delete clearHistoryBtn.dataset.confirmed;
+                }
+                switchTab('history')
+            });
+
+            // --- INITIALIZATION ---
+            loadFromLocal();
+        });
+    </script>
+</body>
+</html>
+
